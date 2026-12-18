@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StockWise AI | Inventory Intelligence</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
+<body>
+<div class="shell">
+<aside class="sidebar"><div class="brand"><div class="logo">S</div><div><b>StockWise AI</b><small>Inventory Intelligence</small></div></div>
+<nav><a class="active" href="/">◫ &nbsp; Overview</a><a href="#alerts">◎ &nbsp; Stock Alerts</a><a href="#about">⌁ &nbsp; About R1</a></nav>
+<div class="side-note"><span class="pulse"></span> Local analytics active</div></aside>
+<main class="main">
+<header><div><div class="eyebrow">RETAIL INTELLIGENCE / R1</div><h1>Inventory Command Center</h1><p class="sub">Detect suspicious zero-sales patterns before they become lost sales.</p></div><div class="header-tag">● MODEL DASHBOARD</div></header>
+{% if not source %}<div class="notice warning"><b>Prediction file not found.</b> Place an R1 prediction CSV in the project submission folder. See README.</div>{% else %}
+<div class="notice"><b>Live data source:</b> {{ source }} <span class="muted">· Showing rows from the selected prediction file</span></div>{% endif %}
+<section class="stats">
+<div class="stat"><span>ALERTS IN VIEW</span><strong>{{ "{:,}".format(total_alerts) }}</strong><small>Ranked product flags</small></div>
+<div class="stat"><span>STORES COVERED</span><strong>{{ total_stores }}</strong><small>Stores in current filter</small></div>
+<div class="stat"><span>UNIQUE SKUs</span><strong>{{ total_skus }}</strong><small>Products requiring review</small></div>
+<div class="stat accent"><span>R1 APPROACH</span><strong>Top 20</strong><small>Highest-priority flags per store-day</small></div>
+</section>
+<section class="panel filters"><div class="panel-head"><div><h2>Filter alerts</h2><p>Choose a store, prediction date, or date.</p></div></div>
+<form method="get" class="filter-row"><label>Store<select name="store"><option value="">All stores</option>{% for s in stores %}<option value="{{s}}" {% if selected_store==s %}selected{% endif %}>{{s}}</option>{% endfor %}</select></label>
+<label>Date<select name="date"><option value="">All dates</option>{% for dt in dates %}<option value="{{dt}}" {% if selected_date==dt %}selected{% endif %}>{{dt}}</option>{% endfor %}</select></label>
+
+<button class="btn" type="submit">Apply filters</button><a class="reset" href="/">Reset</a></form></section>
+<a class="btn" href="{{ url_for('download_predictions', store=selected_store, date=selected_date) }}">Download predictions CSV</a>
+<section class="panel" id="alerts"><div class="panel-head"><div><h2>Priority stock alerts</h2><p>Open any SKU to inspect its sales and stock history.</p></div><span class="count">{{ alerts|length }} shown · max 100</span></div>
+<div class="table-wrap"><table><thead><tr><th>DATE</th><th>STORE</th><th>SKU</th><th>RANK</th><th>CONFIDENCE</th><th>MODEL CLASS</th><th>REASON</th><th></th></tr></thead><tbody>
+{% for a in alerts %}<tr><td>{{a.date}}</td><td>{{a.store_id}}</td><td class="sku">{{a.sku_id}}</td><td>{{a.rank if a.rank is defined else '—'}}</td><td><span class="confidence">{{a.confidence_display}}</span></td><td><span class="pill">Not provided</span></td><td class="reason">{{a.reason if a.reason is defined else '—'}}</td><td><a class="view" href="{{url_for('alert_detail',store=a.store_id,sku=a.sku_id)}}">Inspect →</a></td></tr>
+{% else %}<tr><td colspan="8" class="empty">No alerts found for these filters. Check that the selected prediction CSV exists and contains rows.</td></tr>{% endfor %}
+</tbody></table></div></section>
+<section class="bottom-grid" id="about"><div class="panel"><h2>How StockWise AI works</h2><p class="bodycopy">The R1 detector looks for products with consecutive zero-sales days while the inventory system still reports positive stock. Alerts are ranked using historical sales rate and zero-sales duration.</p><div class="mini-tags"><span>Zero-sales run</span><span>Positive stock</span><span>Top-20 ranking</span><span>As-of D−1</span></div></div>
+<div class="panel"><h2>Data integrity</h2><p class="bodycopy">This dashboard displays the final R1 prediction CSV. The submitted file has no model-class field, so the dashboard does not invent one.</p><div class="status-line"><span class="pulse"></span> Parquet history: <b>{{ 'Available' if data_exists else 'Not detected' }}</b></div></div></section>
+<footer>StockWise AI · CloudNova · R1 Phantom Stock-Out Detector</footer>
+</main></div></body></html>

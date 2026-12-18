@@ -1,0 +1,61 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SKU Analysis | StockWise AI</title>
+<link rel="stylesheet" href="{{url_for('static',filename='style.css')}}"><script src="https://cdn.jsdelivr.net/npm/chart.js"></script></head><body><div class="shell">
+<aside class="sidebar"><div class="brand"><div class="logo">S</div><div><b>StockWise AI</b><small>Inventory Intelligence</small></div></div><nav><a href="/">◫ &nbsp; Overview</a><a class="active" href="#">◎ &nbsp; SKU Analysis</a></nav><div class="side-note"><span class="pulse"></span> Local analytics active</div></aside>
+<main class="main"><header><div><div class="eyebrow">ALERT INVESTIGATION</div><h1>{{sku}}</h1><p class="sub">Store {{store}} · Product-level evidence</p></div><a class="btn secondary" href="/">← Back to dashboard</a></header>
+<section class="stats"><div class="stat"><span>STORE</span><strong class="small-value">{{store}}</strong><small>Retail location</small></div><div class="stat"><span>SKU</span><strong class="small-value">{{sku}}</strong><small>Flagged product</small></div><div class="stat"><span>CONFIDENCE</span><strong>{{"%.1f"|format(confidence*100)}}%</strong><small>As provided by prediction file</small></div><div class="stat accent"><span>PREDICTED CLASS</span><strong class="small-value">{{ptype}}</strong><small>As provided by prediction file</small></div></section>
+<section class="panel"><h2>Why was this SKU flagged?</h2><p class="bodycopy">{{reason}}</p></section>
+<section class="panel"><div class="panel-head"><div><h2>Sales vs. inventory history</h2><p>Historical daily sales and end-of-day stock for this store/SKU.</p></div></div>
+{% if history_available %}<div class="chart-box"><canvas id="historyChart"></canvas></div>{% else %}<div class="notice warning">Historical Parquet data could not be loaded. Confirm data/daily_sales_inventory.parquet exists and has the expected columns.</div>{% endif %}</section>
+<footer>StockWise AI · Evidence view · No synthetic financial estimates</footer></main></div>
+{% if history_available %}
+<script id="chart-data" type="application/json">{{ chart|tojson }}</script>
+<script>
+const chartData = JSON.parse(
+    document.getElementById('chart-data').textContent
+);
+
+new Chart(document.getElementById('historyChart'), {
+    type: 'line',
+    data: {
+        labels: chartData.dates,
+        datasets: [
+            {
+                label: 'Units sold',
+                data: chartData.sales,
+                yAxisID: 'y',
+                borderWidth: 2,
+                tension: 0.25
+            },
+            {
+                label: 'On-hand stock',
+                data: chartData.stock,
+                yAxisID: 'y1',
+                borderWidth: 2,
+                tension: 0.25
+            }
+        ]
+    },
+    options: {
+        responsive: true,
+        interaction: {
+            mode: 'index',
+            intersect: false
+        },
+        scales: {
+            y: {
+                beginAtZero: true,
+                title: { display: true, text: 'Units sold' }
+            },
+            y1: {
+                beginAtZero: true,
+                position: 'right',
+                grid: { drawOnChartArea: false },
+                title: { display: true, text: 'On-hand stock' }
+            }
+        }
+    }
+});
+</script>
+{% endif %}
+</body>
+</html>

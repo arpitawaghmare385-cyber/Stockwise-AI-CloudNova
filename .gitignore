@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pkl.tmp
+
+# Virtual Environment
+venv/
+.venv/
+env/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# IDE
+.vscode/
+.idea/
+
+# System
+.DS_Store
+Thumbs.db
+
+# Temporary
+*.log
+*.tmp
